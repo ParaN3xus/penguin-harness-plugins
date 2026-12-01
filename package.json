@@ -1,0 +1,14 @@
+{
+  "name": "penguin-harness-plugins",
+  "private": true,
+  "type": "module",
+  "description": "The plugin index PenguinHarness reads, and one branch per plugin.",
+  "license": "MIT",
+  "scripts": {
+    "check:index": "node scripts/check-index.mjs",
+    "update:index": "node scripts/update-index.mjs"
+  },
+  "devDependencies": {
+    "@prismshadow/penguin-core": "0.2.20"
+  }
+}

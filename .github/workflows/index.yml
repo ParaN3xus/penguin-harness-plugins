@@ -1,0 +1,53 @@
+name: index
+
+# main holds the index; this publishes it. The asset, not the raw file, is what the app reads
+# (a release download has no API budget and is served from a CDN), at the fixed `nightly` tag.
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.json
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/index.yml
+  workflow_dispatch:
+
+# Every workflow that touches the index shares this group: no two of them read, write or publish
+# it at once.
+concurrency:
+  group: plugin-index
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: index.json is one the app can read and install from
+        run: npm run check:index
+
+      - name: Publish the nightly index asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release upload nightly index.json --clobber
+          else
+            gh release create nightly \
+              --title "nightly index" \
+              --notes "The plugin index the app reads: index.json, rebuilt from main on every change." \
+              index.json
+          fi
+          echo "published: ${{ github.server_url }}/${{ github.repository }}/releases/download/nightly/index.json"
