@@ -52,13 +52,10 @@ jobs:
 
       - run: npm run check
 
-      - name: The committed bundle is what the source builds
-        run: |
-          npm run build
-          if ! git diff --exit-code -- dist ifaces.json; then
-            echo "::error::dist/ or ifaces.json is out of date — run 'npm run build' and commit it before tagging"
-            exit 1
-          fi
+      # The bundle is not committed: it is built here, so the tarball always carries the output of
+      # the tagged source.
+      - name: Build the bundle
+        run: npm run build
 
       - run: npm test
 
@@ -141,16 +138,16 @@ jobs:
           echo "::error::could not push the index update to main"
           exit 1
 
-      - name: Publish the index to the nightly release
+      - name: Publish the index to the fixed `index` release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view nightly >/dev/null 2>&1; then
-            gh release upload nightly index-repo/index.json --clobber
+          if gh release view index >/dev/null 2>&1; then
+            gh release upload index index-repo/index.json --clobber
           else
-            gh release create nightly \
-              --title "nightly index" \
+            gh release create index \
+              --title "index" \
               --notes "The plugin index the app reads: index.json, rebuilt from main on every change." \
               index-repo/index.json
           fi
-          echo "published: ${{ github.server_url }}/${{ github.repository }}/releases/download/nightly/index.json"
+          echo "published: ${{ github.server_url }}/${{ github.repository }}/releases/download/index/index.json"

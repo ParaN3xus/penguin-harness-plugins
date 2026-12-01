@@ -15,7 +15,7 @@ does two things to every chat completion this server sends to `api.mistral.ai`, 
 Add the index to the app once — **Plugins → Sources → Add source**:
 
 ```
-https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/nightly/index.json
+https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/index/index.json
 ```
 
 Then install **Mistral Vibe** from the list. Installing is the whole configuration: there is nothing
@@ -92,7 +92,7 @@ process, so a plugin reload does not stack it.
 ```bash
 npm install
 npm run check     # tsc --noEmit
-npm run build     # esbuild bundle + ifaces.json (both are committed)
+npm run build     # esbuild bundle + ifaces.json (build outputs — not committed)
 npm test          # mock upstream, the real MMSP client, and this plugin's rewrite
 ```
 

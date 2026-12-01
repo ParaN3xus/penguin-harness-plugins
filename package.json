@@ -1,6 +1,6 @@
 {
   "name": "mistral-vibe",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "A PenguinHarness plugin that marks every chat completion this server sends to the Mistral API with metadata.call_source = \"vibe_code\" (the mark Mistral's own Vibe Code CLI sends), and reads Mistral's thinking content chunks as reasoning_content plus text. Zero configuration: install it and any channel on the Mistral API is covered.",
   "keywords": [

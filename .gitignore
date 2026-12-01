@@ -1,3 +1,5 @@
 node_modules/
 *.tgz
 test/mock-upstream.log
+dist/
+ifaces.json
