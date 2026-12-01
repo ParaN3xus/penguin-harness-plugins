@@ -1,0 +1,56 @@
+{
+  "name": "mistral-vibe",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "A PenguinHarness plugin that marks every chat completion this server sends to the Mistral API with metadata.call_source = \"vibe_code\" (the mark Mistral's own Vibe Code CLI sends), and reads Mistral's thinking content chunks as reasoning_content plus text. Zero configuration: install it and any channel on the Mistral API is covered.",
+  "keywords": [
+    "penguin-plugin",
+    "mistral",
+    "vibe",
+    "call_source",
+    "metadata",
+    "openai-chat"
+  ],
+  "license": "MIT",
+  "author": "ParaN3xus",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ParaN3xus/penguin-harness-plugins.git",
+    "directory": "/"
+  },
+  "homepage": "https://github.com/ParaN3xus/penguin-harness-plugins/tree/mistral-vibe",
+  "bugs": {
+    "url": "https://github.com/ParaN3xus/penguin-harness-plugins/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "icon.svg",
+    "ifaces.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=node --target=node24 --outfile=dist/index.js && penguin-gen-ifaces --project tsconfig.json --out ifaces.json --sources src",
+    "check": "tsc --noEmit",
+    "test": "node test/test-proxy.mjs",
+    "prepack": "npm run check && npm run build"
+  },
+  "devDependencies": {
+    "@prismshadow/mmsp": "0.5.12",
+    "@prismshadow/penguin-core": "0.2.20",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "hono": "4.13.13"
+  }
+}

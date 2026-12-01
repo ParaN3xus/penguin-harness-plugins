@@ -1,0 +1,10 @@
+{
+  "title": "Mistral Vibe",
+  "titleZh": "Mistral Vibe 计费标记",
+  "shortDescription": "Marks Mistral API calls with metadata.call_source=vibe_code, and reads Mistral's thinking content chunks.",
+  "shortDescriptionZh": "给发往 Mistral API 的请求注入 call_source=vibe_code,并把 thinking 内容块拆成 reasoning_content 与正文。",
+  "descriptionZh": "对发往 Mistral API(api.mistral.ai 的 /chat/completions)的请求自动注入 metadata.call_source = \"vibe_code\",并把 Mistral 的 thinking 内容块拆成 reasoning_content 与文本;装好即生效,不用改 provider 名字、不用改 base_url,与端口无关。",
+  "categories": ["utilities"],
+  "keywords": ["penguin-plugin", "mistral", "vibe", "call_source", "metadata", "openai-chat"],
+  "authors": ["ParaN3xus"]
+}

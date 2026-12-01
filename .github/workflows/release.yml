@@ -1,0 +1,156 @@
+name: release
+
+# A tag on this branch is a release: `<package.json name>-v<package.json version>`. Everything else
+# — building, testing, packing, the GitHub release, the index row — follows from it.
+on:
+  push:
+    tags:
+      - "*-v*"
+
+# Serialized with the `index` workflow on main: only one of them reads, writes or publishes the
+# index at a time.
+concurrency:
+  group: plugin-index
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: The tag names this package's version, at the branch head
+        id: meta
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          tag="$name-v$version"
+          if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json ($name@$version), which wants $tag"
+            exit 1
+          fi
+          git fetch --depth=1 origin "refs/heads/$name:refs/remotes/origin/$name"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$name")" ]; then
+            echo "::error::tag $tag does not point at the head of branch $name — tag the bumped commit, not an older one"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+
+      - run: npm run check
+
+      - name: The committed bundle is what the source builds
+        run: |
+          npm run build
+          if ! git diff --exit-code -- dist ifaces.json; then
+            echo "::error::dist/ or ifaces.json is out of date — run 'npm run build' and commit it before tagging"
+            exit 1
+          fi
+
+      - run: npm test
+
+      - name: Pack the release tarball
+        id: pack
+        run: |
+          # `npm pack --json` shares stdout with the prepack build, so the tarball is named by what
+          # lands in the directory and its integrity computed from the bytes — the same sha512 SRI
+          # npm reports, and the one the install face verifies.
+          npm pack --pack-destination "$RUNNER_TEMP" > /dev/null
+          tarball=$(basename "$(ls "$RUNNER_TEMP"/*.tgz | head -1)")
+          integrity="sha512-$(openssl dgst -sha512 -binary "$RUNNER_TEMP/$tarball" | base64 -w0)"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+          echo "integrity=$integrity" >> "$GITHUB_OUTPUT"
+          echo "$tarball $(stat -c%s "$RUNNER_TEMP/$tarball") bytes $integrity"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          NAME: ${{ steps.meta.outputs.name }}
+        run: |
+          notes=$(node -p "require('./package.json').description")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/$TARBALL" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$TARBALL" \
+              --title "$NAME $VERSION" \
+              --notes "$notes"
+          fi
+
+      - name: Check out main, where the index lives
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: index-repo
+          fetch-depth: 0
+
+      - name: Add this version to the index
+        env:
+          REPO: ${{ github.repository }}
+          NAME: ${{ steps.meta.outputs.name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          INTEGRITY: ${{ steps.pack.outputs.integrity }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          AUTHOR: ${{ github.actor }}
+          PACKAGE_JSON: ${{ github.workspace }}/package.json
+          META_JSON: ${{ github.workspace }}/plugin-index-entry.json
+          INDEX_FILE: ${{ github.workspace }}/index-repo/index.json
+        run: node "${{ github.workspace }}/index-repo/scripts/update-index.mjs"
+
+      - name: Commit and push the index
+        working-directory: index-repo
+        env:
+          NAME: ${{ steps.meta.outputs.name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          if git diff --cached --quiet; then
+            echo "index.json already lists $NAME@$VERSION"
+            exit 0
+          fi
+          git commit -m "index: $NAME@$VERSION"
+          # main may have moved while this ran; the release keeps its concurrency slot, but a human
+          # or another workflow can still have pushed. Rebase onto whatever main is now, and retry
+          # the push a few times before giving up.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push attempt $attempt failed; retrying"
+            git rebase --abort 2>/dev/null || true
+            sleep $((attempt * 3))
+          done
+          echo "::error::could not push the index update to main"
+          exit 1
+
+      - name: Publish the index to the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release upload nightly index-repo/index.json --clobber
+          else
+            gh release create nightly \
+              --title "nightly index" \
+              --notes "The plugin index the app reads: index.json, rebuilt from main on every change." \
+              index-repo/index.json
+          fi
+          echo "published: ${{ github.server_url }}/${{ github.repository }}/releases/download/nightly/index.json"
