@@ -1,0 +1,47 @@
+{
+ "hash": "8010d65a638eff60944b57d9f72d368517c9a93a49046b9a86ad38b4444555d5",
+ "ifaces": {
+  "mistral-vibe#MistralVibe": {
+   "name": "MistralVibe",
+   "methods": {},
+   "slots": {}
+  }
+ },
+ "types": {},
+ "modules": {
+  "MistralVibe": {
+   "name": "MistralVibe",
+   "kind": "component",
+   "requires": {},
+   "provides": {
+    "MistralVibe": "mistral-vibe#MistralVibe"
+   },
+   "contributes": {
+    "PluginLibraryModule.cards": [
+     {
+      "id": "mistral-vibe.card",
+      "title": "Mistral Vibe",
+      "titleZh": "Mistral Vibe 计费标记",
+      "descriptionZh": "对发往 Mistral API(api.mistral.ai/chat/completions)的请求自动注入 metadata.call_source = \"vibe_code\",让用量计入订阅的 Vibe & Studio 额度而非按量 API 额度;同时把 Mistral 的 thinking 内容块拆成 reasoning_content 与文本。装好即生效:不用改 provider 名字、不用改 base_url、与端口无关。",
+      "icon": "icon.svg"
+     }
+    ],
+    "HttpModule.routes": [
+     {
+      "id": "mistral-vibe.routes",
+      "prefix": "/mistral-vibe",
+      "auth": "none",
+      "order": 320
+     }
+    ]
+   },
+   "children": []
+  }
+ },
+ "plugin": {
+  "modules": [
+   "MistralVibe"
+  ],
+  "replaces": []
+ }
+}

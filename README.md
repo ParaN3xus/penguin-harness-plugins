@@ -24,20 +24,21 @@ Then install a plugin from the list, e.g. `mistral-vibe`.
 - **`main`** — `index.json` (the live index), the scripts that maintain it, and the workflow that
   publishes it. Nothing else.
 - **one branch per plugin**, named after the package — the package itself at the branch root
-  (`package.json`, `src/`, the built `dist/`, `ifaces.json`, tests), plus the release workflow.
-  `mistral-vibe` is the first one.
+  (`package.json`, `src/`, tests) plus the release workflow. `dist/` and `ifaces.json` are build
+  outputs: they are not committed, and the release builds them, so the tarball always carries what
+  the tagged source produces. `mistral-vibe` is the first one.
 
 ## Publishing a version
 
 On the plugin's branch:
 
 ```bash
-npm run build          # dist/ and ifaces.json are committed, so build before the bump
 npm version patch      # or minor/major: bumps package.json and makes the commit
 git push origin mistral-vibe --follow-tags
 ```
 
-`npm version` tags the commit `<package>-v<version>` and `--follow-tags` pushes it. The tag starts
+`npm version` tags the commit `<package>-v<version>` — the plugin branch's `.npmrc` sets
+`tag-version-prefix` to it — and `--follow-tags` pushes the tag. The tag starts
 `.github/workflows/release.yml`, which:
 
 1. refuses a tag that is not exactly `<package.json name>-v<package.json version>`, or that does not
