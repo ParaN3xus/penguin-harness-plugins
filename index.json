@@ -33,5 +33,40 @@
         "url": "https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/mistral-vibe-v0.3.0/mistral-vibe-0.3.0.tgz"
       }
     ]
+  },
+  {
+    "name": "mistral-vibe",
+    "title": "Mistral Vibe",
+    "titleZh": "Mistral Vibe 计费标记",
+    "version": "0.3.1",
+    "description": "A PenguinHarness plugin that marks every chat completion this server sends to the Mistral API with metadata.call_source = \"vibe_code\" (the mark Mistral's own Vibe Code CLI sends), and reads Mistral's thinking content chunks as reasoning_content plus text. Zero configuration: install it and any channel on the Mistral API is covered.",
+    "descriptionZh": "对发往 Mistral API(api.mistral.ai 的 /chat/completions)的请求自动注入 metadata.call_source = \"vibe_code\",并把 Mistral 的 thinking 内容块拆成 reasoning_content 与文本;装好即生效,不用改 provider 名字、不用改 base_url,与端口无关。",
+    "shortDescription": "Marks Mistral API calls with metadata.call_source=vibe_code, and reads Mistral's thinking content chunks.",
+    "shortDescriptionZh": "给发往 Mistral API 的请求注入 call_source=vibe_code,并把 thinking 内容块拆成 reasoning_content 与正文。",
+    "authors": [
+      "ParaN3xus"
+    ],
+    "license": "MIT",
+    "repository": "https://github.com/ParaN3xus/penguin-harness-plugins",
+    "homepage": "https://github.com/ParaN3xus/penguin-harness-plugins",
+    "keywords": [
+      "penguin-plugin",
+      "mistral",
+      "vibe",
+      "call_source",
+      "metadata",
+      "openai-chat"
+    ],
+    "categories": [
+      "utilities"
+    ],
+    "updatedAt": 1796156063,
+    "integrity": "sha512-ZIYyYzuqukA1cNArPOMrWm5vFdLFZMI37iekFACaZmTVPt6yV+zFvO3QRSHtd30ucd8aR2C++vk/bYwfqBZ6+g==",
+    "channels": [
+      {
+        "kind": "github",
+        "url": "https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/mistral-vibe-v0.3.1/mistral-vibe-0.3.1.tgz"
+      }
+    ]
   }
 ]
