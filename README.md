@@ -8,7 +8,7 @@ lists. `main` holds the index; every plugin lives on its own branch.
 Add the index to the app once — **Plugins → Sources → Add source**:
 
 ```
-https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/nightly/index.json
+https://github.com/ParaN3xus/penguin-harness-plugins/releases/download/index/index.json
 ```
 
 Then install a plugin from the list, e.g. `mistral-vibe`.
@@ -48,7 +48,7 @@ git push origin mistral-vibe --follow-tags
 4. packs the tarball, creates the GitHub release for the tag with the tarball attached;
 5. adds (or replaces) that version's row in `main`'s `index.json` — with the release asset URL and
    the tarball's `sha512` — and pushes it;
-6. uploads the updated `index.json` to the fixed `nightly` release, which is the URL above.
+6. uploads the updated `index.json` to the fixed `index` release, which is the URL above.
 
 Index writes are serialized: every workflow that touches the index shares one concurrency group, and
 the index commit is rebased and retried against `main` if it moved.
